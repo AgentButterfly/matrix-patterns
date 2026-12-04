@@ -1,7 +1,7 @@
 
 %% Choose the matrix
 group = 'HB';
-name  = 'bcsstk04';
+name  = 'bcsstm01';
 
 %% Set paths relative to this script
 scriptDir = fileparts(mfilename('fullpath'));

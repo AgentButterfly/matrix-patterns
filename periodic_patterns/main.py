@@ -3,10 +3,11 @@
 Use prepare() and run_*() in a notebook to inspect every intermediate object.
 """
 import argparse
+from time import monotonic
 from pathlib import Path
 from dataclasses import dataclass
 from scipy.io import mmread, loadmat
-from scipy.sparse import coo_matrix
+from scipy.sparse import coo_matrix, csc_matrix
 from . import (Config, construct_G, construct_D, candidate_periods,
                construct_residue_classes, construct_exact_intervals,
                construct_hole_prefix, greedy_exact, greedy_holes)
@@ -41,13 +42,63 @@ def run_holes(prepared, config):
     return greedy_holes(prepared.distribution,prepared.hole_classes,config)
 
 
+def load_mat73(path):
+    """Read common MATLAB v7.3 A or Problem.A, preserving sparse storage."""
+    try:
+        import h5py
+    except ImportError as exc:
+        raise ImportError('MATLAB v7.3 requires h5py: python -m pip install h5py') from exc
+    import numpy as np
+
+    with h5py.File(path, 'r') as f:
+        def dereference(obj):
+            # MATLAB scalar structs may store a field as an object reference.
+            while isinstance(obj, h5py.Dataset) and h5py.check_dtype(ref=obj.dtype) is not None:
+                refs = np.asarray(obj[()]).ravel()
+                if len(refs) != 1 or not refs[0]:
+                    raise ValueError('Expected one nonempty MATLAB object reference')
+                obj = f[refs[0]]
+            return obj
+
+        def numeric(data):
+            arr = np.asarray(data)
+            if arr.dtype.names and {'real', 'imag'} <= set(arr.dtype.names):
+                return arr['real'] + 1j * arr['imag']
+            return arr
+
+        if 'Problem' in f:
+            problem = dereference(f['Problem'])
+            obj = dereference(problem['A']) if isinstance(problem, h5py.Group) and 'A' in problem else None
+        else:
+            obj = None
+        if obj is None and 'A' in f:
+            obj = dereference(f['A'])
+        if obj is None:
+            raise ValueError('MAT file needs a matrix named A or Problem.A')
+        if isinstance(obj, h5py.Group) and 'MATLAB_sparse' in obj.attrs:
+            rows = int(np.asarray(obj.attrs['MATLAB_sparse']).item())
+            indptr = np.asarray(obj['jc'][()]).ravel().astype(np.int64)
+            indices = np.asarray(obj['ir'][()]).ravel().astype(np.int64) if 'ir' in obj else np.empty(0, dtype=np.int64)
+            values = numeric(obj['data'][()]).ravel() if 'data' in obj else np.empty(0)
+            return csc_matrix((values, indices, indptr), shape=(rows, len(indptr)-1))
+        if isinstance(obj, h5py.Dataset):
+            # MATLAB v7.3 stores dense array axes in reverse order.
+            values = numeric(obj[()]).T
+            if values.ndim == 2 and values.dtype.kind in 'biufc':
+                return values
+        raise ValueError('Unsupported MATLAB v7.3 matrix representation; use Matrix Market (.mtx) instead')
+
+
 def load_matrix(path):
     """Matrix Market or common SuiteSparse MATLAB files (Problem.A or A)."""
     path = Path(path)
     if path.suffix.lower() == '.mtx' or path.name.lower().endswith('.mtx.gz'):
         return mmread(path)
     if path.suffix.lower() == '.mat':
-        data = loadmat(path, simplify_cells=True)
+        try:
+            data = loadmat(path, simplify_cells=True)
+        except NotImplementedError:
+            return load_mat73(path)
         problem = data.get('Problem')
         if isinstance(problem,dict) and 'A' in problem:
             return problem['A']
@@ -82,6 +133,7 @@ def main():
     parser.add_argument('--alpha',type=int,help='only inspect this event ID')
     parser.add_argument('--line',type=int,help='only inspect this line ID')
     parser.add_argument('--show-rules',action='store_true')
+    parser.add_argument('--no-progress',action='store_true',help='disable periodic progress messages')
     args = parser.parse_args()
     config = Config(args.b,args.r_min,args.c_point,args.c_rule,args.c_hole,args.p_max)
     A = load_matrix(args.matrix) if args.matrix else example_matrix()
@@ -89,11 +141,20 @@ def main():
     D = construct_D(analysis, ('row','column','diagonal') if args.direction=='all' else args.direction)
     methods = ('exact','holes') if args.method=='both' else (args.method,)
     print(f'Matrix {analysis.matrix_shape}; block grid {analysis.grid_shape}; '
-          f'{len(analysis.blocks)} occupied blocks; {len(analysis.events)} events')
+          f'{len(analysis.blocks)} occupied blocks; {len(analysis.events)} events', flush=True)
     totals = {}
-    for (alpha,direction,line), distribution in D.items():
-        if args.alpha is not None and alpha != args.alpha or args.line is not None and line != args.line:
-            continue
+    work = [(key, d) for key, d in D.items()
+            if (args.alpha is None or key[0] == args.alpha)
+            and (args.line is None or key[2] == args.line)]
+    last_update = monotonic()
+    if not args.no_progress:
+        print(f'Analyzing {len(work)} event/line distributions; methods: {args.method}', flush=True)
+    for index, ((alpha,direction,line), distribution) in enumerate(work, 1):
+        now = monotonic()
+        if not args.no_progress and (index == 1 or now-last_update >= 5):
+            print(f'[{index}/{len(work)}] alpha={alpha}, direction={direction}, '
+                  f'line={line}, occurrences={len(distribution.positions)}', flush=True)
+            last_update = now
         prepared = prepare(distribution,config,methods)
         for method in methods:
             result = run_exact(prepared,config) if method=='exact' else run_holes(prepared,config)
@@ -110,6 +171,8 @@ def main():
                     I = s.interval
                     print(f'  tau={I.tau}, p={I.p}, r={I.r}, gain={s.gain:g}')
                     print(f'  hits={I.occurrences}, holes={I.holes}, new={s.newly_covered}')
+    if not args.no_progress:
+        print(f'Completed {len(work)}/{len(work)} distributions.', flush=True)
     print('\nDirection / method: covered / occupied | rules | holes | proxy cost')
     for (direction,method),(n,covered,rules,holes,cost) in totals.items():
         print(f'{direction:8s} {method:5s}: {covered}/{n} ({covered/n:.2%}) | {rules} | {holes} | {cost:g}')

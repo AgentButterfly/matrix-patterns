@@ -3,6 +3,10 @@
 Use prepare() and run_*() in a notebook to inspect every intermediate object.
 """
 import argparse
+from datetime import datetime
+from tempfile import mkdtemp
+from .reporting import (DIRECTIONS, MethodReport, matrix_properties, export_shared,
+                        export_report, export_comparison)
 from time import monotonic
 from pathlib import Path
 from dataclasses import dataclass
@@ -119,63 +123,153 @@ def example_matrix():
     return coo_matrix(([1]*len(rows),(rows,cols)),shape=(22,26))
 
 
+@dataclass
+class MatrixExperiment:
+    """Result object for notebooks or a future benchmark runner."""
+    name: str
+    analysis: object
+    config: Config
+    directions: tuple
+    reports: dict
+    alpha_filter: int | None = None
+    line_filter: int | None = None
+
+    def save(self, root='results/matrices'):
+        """Save a new run directory; never overwrite previous experiments."""
+        base = Path(root) / self.name / f'b{self.config.b}'
+        base.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        path = Path(mkdtemp(prefix=f'run_{stamp}_', dir=base))
+        export_shared(path,self.analysis,self.name,self.config,self.directions,
+                      self.alpha_filter,self.line_filter)
+        for method, report in self.reports.items():
+            export_report(path/method,report)
+        if {'exact','holes'} <= self.reports.keys():
+            export_comparison(path,self.reports['exact'],self.reports['holes'])
+        return path
+
+
+def run_experiment(A, config, name='matrix', directions=DIRECTIONS,
+                   methods=('exact','holes'), alpha=None, line=None,
+                   progress=True, show_rules=False):
+    """Run unchanged greedy solvers, collect structured results, no file writes.
+
+    Each event/line/direction is solved independently. Combined coverage is a
+    2D coordinate union; combined cost keeps all independently selected rules.
+    Filters leave unprocessed blocks in the residual, with full denominators.
+    """
+    directions = tuple(dict.fromkeys(directions))
+    methods = tuple(dict.fromkeys(methods))
+    if not directions or any(d not in DIRECTIONS for d in directions):
+        raise ValueError('Expected at least one valid direction')
+    if not methods or any(m not in ('exact','holes') for m in methods):
+        raise ValueError('Expected exact and/or holes methods')
+    analysis = construct_G(A,config.b)
+    if alpha is not None and alpha not in analysis.events:
+        raise ValueError(f'Event {alpha} does not exist in this partition')
+    distributions = construct_D(analysis,directions)
+    work = [(key,d) for key,d in distributions.items()
+            if (alpha is None or key[0] == alpha) and (line is None or key[2] == line)]
+    reports = {m:MethodReport(analysis,config,m,directions) for m in methods}
+    if progress:
+        print(f'Analyzing {len(work)} event/line distributions; methods: {", ".join(methods)}',flush=True)
+    last_update = monotonic()
+    for k, ((a,direction,ell), d) in enumerate(work,1):
+        now = monotonic()
+        if progress and (k == 1 or now-last_update >= 5):
+            print(f'[{k}/{len(work)}] alpha={a}, direction={direction}, line={ell}, '
+                  f'occurrences={len(d.positions)}',flush=True)
+            last_update = now
+        # No interval can be admissible with fewer than r_min actual hits.
+        if len(d.positions) < config.r_min:
+            continue
+        prepared = prepare(d,config,methods)
+        for method,report in reports.items():
+            result = run_exact(prepared,config) if method=='exact' else run_holes(prepared,config)
+            report.add_result(result)
+            if show_rules:
+                for sel in result.selected:
+                    I = sel.interval
+                    print(f'{method} alpha={a} {direction} line={ell}: '
+                          f'tau={I.tau}, p={I.p}, r={I.r}, hits={I.actual_count}, '
+                          f'holes={I.hole_count}, gain={sel.gain:g}')
+    if progress:
+        print(f'Completed {len(work)}/{len(work)} distributions.',flush=True)
+    return MatrixExperiment(name,analysis,config,directions,reports,alpha,line)
+
+
+def print_summary(experiment, path):
+    def pct(v):
+        return f'{v:.2%}' if v is not None else 'N/A'
+    def val(v):
+        return f'{v:g}' if v is not None else 'N/A'
+    props = matrix_properties(experiment.analysis,experiment.name)
+    print(f'\nMatrix: {props["matrix"]} ({props["family"]})')
+    print(f'Dimensions: {props["rows"]} x {props["columns"]}; scalar nonzeros: {props["scalar_nonzeros"]}; '
+          f'density: {pct(props["matrix_density"])}')
+    print(f'Block size: {props["block_size"]}; grid: {props["block_rows"]} x {props["block_columns"]}; '
+          f'distinct supports: {props["distinct_supports"]}')
+    print(f'Blocks in repeated support classes: {props["repeated_support_blocks"]} '
+          f'({pct(props["repeated_support_fraction"])})')
+    for method, report in experiment.reports.items():
+        s = report.summary()
+        print(f'\n--- {method.upper()} ---')
+        print(f'Baseline position cost: {val(s["baseline_cost"])}')
+        print(f'{"Direction":12s} {"Covered":>10s} {"Coverage":>12s} {"Intervals":>10s} '
+              f'{"Cost":>14s} {"Saving":>12s} {"Saving %":>12s}')
+        for d in experiment.directions:
+            print(f'{d:12s} {s[d+"_covered_blocks"]:10d} {pct(s[d+"_coverage"]):>12s} '
+                  f'{s[d+"_intervals"]:10d} {val(s[d+"_cost"]):>14s} '
+                  f'{val(s[d+"_absolute_saving"]):>12s} {pct(s[d+"_relative_saving"]):>12s}')
+        print(f'{"Overall":12s} {s["overall_covered_blocks"]:10d} {pct(s["overall_coverage"]):>12s} '
+              f'{s["total_intervals"]:10d} {val(s["combined_cost"]):>14s} '
+              f'{val(s["combined_absolute_saving"]):>12s} {pct(s["combined_relative_saving"]):>12s}')
+        print('Best coverage direction:',s['best_direction'] or 'N/A')
+        print('Best cost direction:',s['best_cost_direction'] or 'N/A')
+        print('Best representation by cost:',s['best_representation'] or 'N/A')
+    if set(experiment.directions) != set(DIRECTIONS) or experiment.alpha_filter is not None or experiment.line_filter is not None:
+        print('\nRestricted diagnostic run: full denominators; unprocessed blocks remain residual.')
+    print('\nOverall cost retains all independent rules; not a joint optimization.')
+    print('Detailed results:',path.resolve())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('matrix',nargs='?',help='Matrix Market or MAT path; omit for toy matrix')
-    parser.add_argument('--b',type=int,default=2)
+    parser.add_argument('matrix',nargs='?',help='Matrix name or path; omit for toy matrix')
+    parser.add_argument('--b',type=int,default=2,help='Manually selected block size')
     parser.add_argument('--r-min',type=int,default=3)
     parser.add_argument('--c-point',type=float,default=1)
     parser.add_argument('--c-rule',type=float,default=5)
     parser.add_argument('--c-hole',type=float,default=1)
     parser.add_argument('--p-max',type=int)
-    parser.add_argument('--direction',choices=('row','column','diagonal','all'),default='all')
+    parser.add_argument('--direction',choices=(*DIRECTIONS,'all'),default='all')
     parser.add_argument('--method',choices=('exact','holes','both'),default='both')
-    parser.add_argument('--alpha',type=int,help='only inspect this event ID')
-    parser.add_argument('--line',type=int,help='only inspect this line ID')
+    parser.add_argument('--alpha',type=int,help='Diagnostic: only process this event ID')
+    parser.add_argument('--line',type=int,help='Diagnostic: only process this line ID')
     parser.add_argument('--show-rules',action='store_true')
-    parser.add_argument('--no-progress',action='store_true',help='disable periodic progress messages')
+    parser.add_argument('--no-progress',action='store_true')
+    parser.add_argument('--output-dir',type=Path,default=Path('results/matrices'),help='Root of experiment results')
+    parser.add_argument('--matlab',help='Path to MATLAB executable')
+    parser.add_argument('--no-download',action='store_true',help='Use local matrix files only')
     args = parser.parse_args()
-    config = Config(args.b,args.r_min,args.c_point,args.c_rule,args.c_hole,args.p_max)
-    A = load_matrix(args.matrix) if args.matrix else example_matrix()
-    analysis = construct_G(A,config.b)
-    D = construct_D(analysis, ('row','column','diagonal') if args.direction=='all' else args.direction)
-    methods = ('exact','holes') if args.method=='both' else (args.method,)
-    print(f'Matrix {analysis.matrix_shape}; block grid {analysis.grid_shape}; '
-          f'{len(analysis.blocks)} occupied blocks; {len(analysis.events)} events', flush=True)
-    totals = {}
-    work = [(key, d) for key, d in D.items()
-            if (args.alpha is None or key[0] == args.alpha)
-            and (args.line is None or key[2] == args.line)]
-    last_update = monotonic()
-    if not args.no_progress:
-        print(f'Analyzing {len(work)} event/line distributions; methods: {args.method}', flush=True)
-    for index, ((alpha,direction,line), distribution) in enumerate(work, 1):
-        now = monotonic()
-        if not args.no_progress and (index == 1 or now-last_update >= 5):
-            print(f'[{index}/{len(work)}] alpha={alpha}, direction={direction}, '
-                  f'line={line}, occurrences={len(distribution.positions)}', flush=True)
-            last_update = now
-        prepared = prepare(distribution,config,methods)
-        for method in methods:
-            result = run_exact(prepared,config) if method=='exact' else run_holes(prepared,config)
-            key = direction,method
-            total = totals.setdefault(key,[0,0,0,0,0.0])
-            total[0] += len(distribution.positions)
-            total[1] += len(result.covered)
-            total[2] += len(result.selected)
-            total[3] += result.hole_count
-            total[4] += result.representation_cost
-            if args.show_rules and result.selected:
-                print(f'\nalpha={alpha}, direction={direction}, line={line}, method={method}')
-                for s in result.selected:
-                    I = s.interval
-                    print(f'  tau={I.tau}, p={I.p}, r={I.r}, gain={s.gain:g}')
-                    print(f'  hits={I.occurrences}, holes={I.holes}, new={s.newly_covered}')
-    if not args.no_progress:
-        print(f'Completed {len(work)}/{len(work)} distributions.', flush=True)
-    print('\nDirection / method: covered / occupied | rules | holes | proxy cost')
-    for (direction,method),(n,covered,rules,holes,cost) in totals.items():
-        print(f'{direction:8s} {method:5s}: {covered}/{n} ({covered/n:.2%}) | {rules} | {holes} | {cost:g}')
+    try:
+        config = Config(args.b,args.r_min,args.c_point,args.c_rule,args.c_hole,args.p_max)
+        if args.matrix:
+            # Lazy import avoids circular import: block_selection uses main.load_matrix.
+            from .block_selection import get_matrix, canonical_name, matrix_name_and_format
+            A, source = get_matrix(args.matrix,matlab=args.matlab,allow_download=not args.no_download)
+            name = canonical_name(matrix_name_and_format(source)[0])
+        else:
+            A, name = example_matrix(), 'toy'
+        directions = DIRECTIONS if args.direction=='all' else (args.direction,)
+        methods = ('exact','holes') if args.method=='both' else (args.method,)
+        experiment = run_experiment(A,config,name,directions,methods,args.alpha,args.line,
+                                    not args.no_progress,args.show_rules)
+        path = experiment.save(args.output_dir)
+        print_summary(experiment,path)
+    except (OSError,ValueError,RuntimeError,ImportError) as exc:
+        parser.exit(1,f'Error: {exc}\n')
+
 
 if __name__ == '__main__':
     main()

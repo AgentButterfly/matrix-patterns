@@ -1,0 +1,3 @@
+interval_id,alpha,direction,line,tau,p,a,r,end,actual_occurrences,newly_covered,overlap,holes,selection_order,interval_cost,gain
+1,1,diagonal,2,5,1,0,6,10,6,6,0,0,1,2.0,4.0
+2,1,diagonal,2,1,1,0,3,3,3,3,0,0,2,2.0,1.0

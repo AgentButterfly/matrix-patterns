@@ -196,7 +196,10 @@ class MethodReport:
         n = len(self.analysis.blocks)
         for flags in sorted(product((False,True), repeat=3), key=lambda x:(-sum(x),tuple(not f for f in x))):
             members = [d for d, yes in zip(DIRECTIONS, flags) if yes]
-            yield dict(category='+'.join(members) if members else 'not_covered',
+            category = '+'.join(members)
+            if 0 < len(members) < len(DIRECTIONS):
+                category += '_only'
+            yield dict(category=category if members else 'not_covered',
                        row=int(flags[0]), column=int(flags[1]), diagonal=int(flags[2]),
                        blocks=counts[flags], fraction=ratio(counts[flags],n))
 
@@ -212,6 +215,14 @@ class MethodReport:
         for p, group in sorted(self.periods.items()):
             for alpha, coords in sorted(group.events.items()):
                 yield dict(p=p, alpha=alpha, event_coverage=ratio(len(coords),self.analysis.events[alpha].size))
+
+    def combined_period_rows(self):
+        """One row per (period, event); period totals repeat across its events."""
+        for totals in self.period_rows():
+            group = self.periods[totals['p']]
+            for alpha, coords in sorted(group.events.items()):
+                yield dict(**totals, alpha=alpha,
+                           event_coverage=ratio(len(coords), self.analysis.events[alpha].size))
 
     def event_interval_index(self):
         return {str(alpha): self.event_ids.get(alpha, []) for alpha in sorted(self.analysis.events)}
@@ -253,10 +264,9 @@ def export_report(path, report):
     write_csv(path/'events.csv', report.event_rows(), event_fields())
     write_csv(path/'intervals.csv', report.interval_rows, INTERVAL_FIELDS)
     write_csv(path/'complementarity.csv', report.complementarity_rows())
-    write_csv(path/'periods.csv', report.period_rows(),
+    write_csv(path/'periods.csv', report.combined_period_rows(),
               ('p','events','intervals','row_intervals','column_intervals','diagonal_intervals',
-               'covered_blocks','matrix_coverage','scan_lines'))
-    write_csv(path/'period_events.csv', report.period_event_rows(), ('p','alpha','event_coverage'))
+               'covered_blocks','matrix_coverage','scan_lines','alpha','event_coverage'))
     write_json(path/'event_intervals.json', report.event_interval_index())
 
 

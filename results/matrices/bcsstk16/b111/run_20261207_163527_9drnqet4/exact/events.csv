@@ -1,0 +1,12 @@
+alpha,occurrences,frequency,row_covered_blocks,row_coverage,row_intervals,row_holes,row_cost,column_covered_blocks,column_coverage,column_intervals,column_holes,column_cost,diagonal_covered_blocks,diagonal_coverage,diagonal_intervals,diagonal_holes,diagonal_cost,overall_covered_blocks,overall_coverage,best_direction,residual_blocks,total_intervals,total_holes,combined_cost,baseline_cost,matrix_coverage_contribution,distinct_periods,min_period,max_period
+1,2,0.015384615384615385,0,0.0,0,0,2.0,0,0.0,0,0,2.0,0,0.0,0,0,2.0,0,0.0,row|column|diagonal,2,0,0,2.0,2.0,0.0,[],,
+2,2,0.015384615384615385,0,0.0,0,0,2.0,0,0.0,0,0,2.0,0,0.0,0,0,2.0,0,0.0,row|column|diagonal,2,0,0,2.0,2.0,0.0,[],,
+3,2,0.015384615384615385,0,0.0,0,0,2.0,0,0.0,0,0,2.0,0,0.0,0,0,2.0,0,0.0,row|column|diagonal,2,0,0,2.0,2.0,0.0,[],,
+4,4,0.03076923076923077,0,0.0,0,0,4.0,0,0.0,0,0,4.0,4,1.0,1,0,2.0,4,1.0,diagonal,0,1,0,2.0,4.0,0.03076923076923077,[1],1,1
+5,114,0.8769230769230769,93,0.8157894736842105,31,0,83.0,93,0.8157894736842105,31,0,83.0,109,0.956140350877193,3,0,11.0,113,0.9912280701754386,diagonal,1,65,0,131.0,114.0,0.8692307692307693,[1],1,1
+6,1,0.007692307692307693,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,row|column|diagonal,1,0,0,1.0,1.0,0.0,[],,
+7,1,0.007692307692307693,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,row|column|diagonal,1,0,0,1.0,1.0,0.0,[],,
+8,1,0.007692307692307693,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,row|column|diagonal,1,0,0,1.0,1.0,0.0,[],,
+9,1,0.007692307692307693,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,row|column|diagonal,1,0,0,1.0,1.0,0.0,[],,
+10,1,0.007692307692307693,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,row|column|diagonal,1,0,0,1.0,1.0,0.0,[],,
+11,1,0.007692307692307693,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,row|column|diagonal,1,0,0,1.0,1.0,0.0,[],,

@@ -1,0 +1,5 @@
+p,events,intervals,row_intervals,column_intervals,diagonal_intervals,covered_blocks,matrix_coverage,scan_lines,alpha,event_coverage
+2,4,268,128,128,12,400,0.9433962264150944,135,5,1.0
+2,4,268,128,128,12,400,0.9433962264150944,135,6,1.0
+2,4,268,128,128,12,400,0.9433962264150944,135,8,1.0
+2,4,268,128,128,12,400,0.9433962264150944,135,9,1.0

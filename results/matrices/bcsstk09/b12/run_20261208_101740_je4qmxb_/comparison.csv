@@ -1,0 +1,2 @@
+exact_coverage,holes_coverage,combined_cost_difference,blocks_covered_by_both,row_cost_difference,column_cost_difference,diagonal_cost_difference
+0.9719934102141681,0.9884678747940692,-17.0,590,0.0,0.0,-17.0

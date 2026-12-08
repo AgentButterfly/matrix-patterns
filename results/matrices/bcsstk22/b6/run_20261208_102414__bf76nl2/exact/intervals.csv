@@ -1,0 +1,11 @@
+interval_id,alpha,direction,line,tau,p,a,r,end,actual_occurrences,newly_covered,overlap,holes,selection_order,interval_cost,gain
+1,11,diagonal,1,8,2,0,8,22,8,8,0,0,1,2.0,6.0
+2,11,diagonal,1,9,4,1,4,21,4,4,0,0,2,2.0,2.0
+3,14,diagonal,-1,9,2,1,8,23,8,8,0,0,1,2.0,6.0
+4,14,diagonal,-1,10,4,2,4,22,4,4,0,0,2,2.0,2.0
+5,25,diagonal,-4,12,1,0,4,15,4,4,0,0,1,2.0,2.0
+6,25,diagonal,4,8,1,0,4,11,4,4,0,0,1,2.0,2.0
+7,26,diagonal,0,17,1,0,7,23,7,7,0,0,1,2.0,5.0
+8,26,diagonal,0,9,1,0,3,11,3,3,0,0,2,2.0,1.0
+9,31,diagonal,-4,20,1,0,4,23,4,4,0,0,1,2.0,2.0
+10,31,diagonal,4,16,1,0,4,19,4,4,0,0,1,2.0,2.0

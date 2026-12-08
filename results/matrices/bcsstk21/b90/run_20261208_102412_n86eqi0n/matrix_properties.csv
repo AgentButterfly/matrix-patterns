@@ -1,0 +1,2 @@
+matrix,family,rows,columns,scalar_nonzeros,matrix_density,block_size,block_rows,block_columns,distinct_supports,repeated_support_blocks,repeated_support_fraction
+bcsstk21,bcsstk,3600,3600,26600,0.002052469135802469,90,40,40,9,194,1.0

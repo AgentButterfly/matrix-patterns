@@ -1,0 +1,2 @@
+matrix,family,rows,columns,scalar_nonzeros,matrix_density,block_size,block_rows,block_columns,distinct_supports,repeated_support_blocks,repeated_support_fraction
+can_838,can,838,838,10010,0.014254304771560882,2,419,419,15,5625,1.0

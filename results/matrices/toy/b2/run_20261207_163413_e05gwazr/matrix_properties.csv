@@ -1,2 +1,0 @@
-matrix,family,rows,columns,scalar_nonzeros,matrix_density,block_size,block_rows,block_columns,distinct_supports,repeated_support_blocks,repeated_support_fraction
-toy,other,22,26,18,0.03146853146853147,2,11,13,1,9,1.0

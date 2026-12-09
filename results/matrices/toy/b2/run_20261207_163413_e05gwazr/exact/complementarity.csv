@@ -1,9 +1,0 @@
-category,row,column,diagonal,blocks,fraction
-row+column+diagonal,1,1,1,0,0.0
-row+column,1,1,0,0,0.0
-row+diagonal,1,0,1,0,0.0
-column+diagonal,0,1,1,0,0.0
-row,1,0,0,0,0.0
-column,0,1,0,0,0.0
-diagonal,0,0,1,9,1.0
-not_covered,0,0,0,0,0.0

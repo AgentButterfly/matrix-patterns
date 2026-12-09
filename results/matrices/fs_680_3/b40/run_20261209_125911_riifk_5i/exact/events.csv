@@ -1,0 +1,6 @@
+alpha,occurrences,frequency,row_covered_blocks,row_coverage,row_intervals,row_holes,row_cost,column_covered_blocks,column_coverage,column_intervals,column_holes,column_cost,diagonal_covered_blocks,diagonal_coverage,diagonal_intervals,diagonal_holes,diagonal_cost,overall_covered_blocks,overall_coverage,best_direction,residual_blocks,total_intervals,total_holes,combined_cost,baseline_cost,matrix_coverage_contribution,distinct_periods,min_period,max_period
+1,3,0.058823529411764705,0,0.0,0,0,3.0,0,0.0,0,0,3.0,3,1.0,1,0,2.0,3,1.0,diagonal,0,1,0,2.0,3.0,0.058823529411764705,[2],2,2
+2,30,0.5882352941176471,11,0.36666666666666664,3,0,25.0,15,0.5,4,0,23.0,7,0.23333333333333334,2,0,27.0,17,0.5666666666666667,column,13,9,0,31.0,30.0,0.3333333333333333,"[1, 2, 3]",1,3
+3,2,0.0392156862745098,0,0.0,0,0,2.0,0,0.0,0,0,2.0,0,0.0,0,0,2.0,0,0.0,row|column|diagonal,2,0,0,2.0,2.0,0.0,[],,
+4,15,0.29411764705882354,0,0.0,0,0,15.0,0,0.0,0,0,15.0,9,0.6,1,0,8.0,9,0.6,diagonal,6,1,0,8.0,15.0,0.17647058823529413,[1],1,1
+5,1,0.0196078431372549,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,row|column|diagonal,1,0,0,1.0,1.0,0.0,[],,

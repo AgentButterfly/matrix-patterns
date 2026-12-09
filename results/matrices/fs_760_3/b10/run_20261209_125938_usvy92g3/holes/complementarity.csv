@@ -1,0 +1,9 @@
+category,row,column,diagonal,blocks,fraction
+row+column+diagonal,1,1,1,56,0.10218978102189781
+row+column_only,1,1,0,38,0.06934306569343066
+row+diagonal_only,1,0,1,53,0.09671532846715329
+column+diagonal_only,0,1,1,44,0.08029197080291971
+row_only,1,0,0,70,0.12773722627737227
+column_only,0,1,0,57,0.10401459854014598
+diagonal_only,0,0,1,141,0.2572992700729927
+not_covered,0,0,0,89,0.1624087591240876

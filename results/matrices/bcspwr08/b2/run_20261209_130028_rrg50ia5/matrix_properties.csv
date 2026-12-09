@@ -1,0 +1,2 @@
+matrix,family,rows,columns,scalar_nonzeros,matrix_density,block_size,block_rows,block_columns,distinct_supports,repeated_support_blocks,repeated_support_fraction
+bcspwr08,bcspwr,1624,1624,6050,0.0022939467106699992,2,812,812,15,4458,1.0

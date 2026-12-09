@@ -1,0 +1,2 @@
+matrix,family,rows,columns,scalar_nonzeros,matrix_density,block_size,block_rows,block_columns,distinct_supports,repeated_support_blocks,repeated_support_fraction
+blckhole,other,2132,2132,14872,0.003271861986912552,5,427,427,175,3385,0.9786065336802544

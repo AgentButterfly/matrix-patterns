@@ -1,0 +1,2 @@
+matrix,family,rows,columns,scalar_nonzeros,matrix_density,block_size,block_rows,block_columns,distinct_supports,repeated_support_blocks,repeated_support_fraction
+dwt_307,dwt,307,307,2523,0.026769514795912955,2,154,154,18,1265,0.9976340694006309

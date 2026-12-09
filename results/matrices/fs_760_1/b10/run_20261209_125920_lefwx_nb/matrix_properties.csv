@@ -1,0 +1,2 @@
+matrix,family,rows,columns,scalar_nonzeros,matrix_density,block_size,block_rows,block_columns,distinct_supports,repeated_support_blocks,repeated_support_fraction
+fs_760_1,fs,760,760,5739,0.009935941828254847,10,76,76,14,538,0.9889705882352942

@@ -1,0 +1,9 @@
+alpha,occurrences,frequency,row_covered_blocks,row_coverage,row_intervals,row_holes,row_cost,column_covered_blocks,column_coverage,column_intervals,column_holes,column_cost,diagonal_covered_blocks,diagonal_coverage,diagonal_intervals,diagonal_holes,diagonal_cost,overall_covered_blocks,overall_coverage,best_direction,residual_blocks,total_intervals,total_holes,combined_cost,baseline_cost,matrix_coverage_contribution,distinct_periods,min_period,max_period
+1,893,0.7833333333333333,455,0.509518477043673,106,47,697.0,394,0.4412094064949608,92,36,719.0,883,0.9888017917133258,163,55,391.0,887,0.9932810750279956,diagonal,6,361,138,866.0,893.0,0.7780701754385965,"[1, 4, 8, 12, 16, 20, 24, 28, 32, 36, 48, 52, 56]",1,56
+2,10,0.008771929824561403,0,0.0,0,0,10.0,0,0.0,0,0,10.0,0,0.0,0,0,10.0,0,0.0,row|column|diagonal,10,0,0,10.0,10.0,0.0,[],,
+3,1,0.0008771929824561404,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,row|column|diagonal,1,0,0,1.0,1.0,0.0,[],,
+4,88,0.07719298245614035,0,0.0,0,0,88.0,0,0.0,0,0,88.0,88,1.0,3,24,30.0,88,1.0,diagonal,0,3,24,30.0,88.0,0.07719298245614035,[1],1,1
+5,66,0.05789473684210526,0,0.0,0,0,66.0,0,0.0,0,0,66.0,66,1.0,4,20,28.0,66,1.0,diagonal,0,4,20,28.0,66.0,0.05789473684210526,"[1, 2, 4]",1,4
+6,66,0.05789473684210526,0,0.0,0,0,66.0,0,0.0,0,0,66.0,66,1.0,4,20,28.0,66,1.0,diagonal,0,4,20,28.0,66.0,0.05789473684210526,"[1, 2, 4]",1,4
+7,15,0.013157894736842105,0,0.0,0,0,15.0,0,0.0,0,0,15.0,0,0.0,0,0,15.0,0,0.0,row|column|diagonal,15,0,0,15.0,15.0,0.0,[],,
+8,1,0.0008771929824561404,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,0,0,1.0,0,0.0,row|column|diagonal,1,0,0,1.0,1.0,0.0,[],,

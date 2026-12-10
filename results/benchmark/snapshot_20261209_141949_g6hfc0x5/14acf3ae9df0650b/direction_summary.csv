@@ -1,0 +1,7 @@
+method,direction,mean_coverage,weighted_coverage,wins,best_by_mean,best_by_weighted,best_by_wins
+exact,row,0.223404489886701,0.2762222751345657,4,diagonal,diagonal,diagonal
+exact,column,0.25386233093582455,0.27905789572420164,6,diagonal,diagonal,diagonal
+exact,diagonal,0.671582087953955,0.5656449774160498,139,diagonal,diagonal,diagonal
+holes,row,0.23728957778505505,0.28632552635756237,4,diagonal,diagonal,diagonal
+holes,column,0.264981753458918,0.28863623244873515,6,diagonal,diagonal,diagonal
+holes,diagonal,0.6841078317992337,0.5777522836486428,139,diagonal,diagonal,diagonal

@@ -1,6 +1,6 @@
 """Aggregate existing periodicity exports. Never runs a periodicity solver.
 
-Run: python -m periodic_patterns.benchmark --roots results/matrices [other_root ...]
+Run: python -m periodic_patterns_benchmarks.benchmark --roots results/matrices [other_root ...]
 Ratios in exported CSVs are fractions. Configurations are isolated.
 """
 from __future__ import annotations

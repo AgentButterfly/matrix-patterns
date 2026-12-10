@@ -1,12 +1,13 @@
 """Streamlit front end for benchmark.py. Run from repository root.
 
-python -m streamlit run periodic_patterns/dashboard.py
+python -m streamlit run periodic_patterns_benchmarks/dashboard.py
 Optional: append -- --benchmark-dir path/to/benchmark
 """
 from pathlib import Path
 import argparse
 import json
 import sys
+from urllib.parse import quote
 
 # Streamlit executes this as a script; make both module and direct execution work.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -14,7 +15,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-from periodic_patterns.benchmark import (aggregate, BANDS, DIRECTIONS, KEY, STRATEGIES, CATEGORIES)
+from periodic_patterns_benchmarks.benchmark import (aggregate, BANDS, DIRECTIONS, KEY, STRATEGIES, CATEGORIES)
 
 PAGES = ['Overview','All experiments','Coverage classification','Directional analysis',
          'Directional complementarity','Representation costs','Algorithm comparison',
@@ -161,6 +162,10 @@ def explorer(master, events):
     if st.session_state.get('explorer_matrix') not in names:
         st.session_state['explorer_matrix']=names[0]
     matrix=st.selectbox('Matrix',names,key='explorer_matrix')
+    # Our current dataset belongs to the Harwell–Boeing (HB) collection.
+    # The benchmark family (e.g. bcsstk) is not the SuiteSparse group.
+    suitesparse_url = f'https://sparse.tamu.edu/HB/{quote(str(matrix), safe="")}'
+    st.link_button(f'View {matrix} on SuiteSparse', suitesparse_url)
     subset=master[master.matrix==matrix]
     sizes=sorted(subset.block_size.unique())
     if st.session_state.get('explorer_b') not in sizes:
@@ -245,7 +250,7 @@ def app():
     try:
         manifest=json.loads((root/'manifest.json').read_text(encoding='utf-8'))
     except (OSError,ValueError) as exc:
-        st.error(f'Benchmark not available: {exc}'); st.code('python -m periodic_patterns.benchmark'); return
+        st.error(f'Benchmark not available: {exc}'); st.code('python -m periodic_patterns_benchmarks.benchmark'); return
     snapshot=root/manifest['snapshot']
     configurations={c['id']:c for c in manifest['configurations']}
     if not configurations:
@@ -273,7 +278,7 @@ def app():
         names=st.multiselect('Matrix (empty = all)',sorted(pool.matrix.unique()))
         sizes=st.multiselect('Block size (empty = all)',sorted(pool.block_size.unique()))
         if page!='Algorithm comparison':
-            from periodic_patterns.benchmark import coverage_band
+            from periodic_patterns_benchmarks.benchmark import coverage_band
             selected_bands=st.multiselect('Overall coverage range', [*BANDS,'undefined'], default=[*BANDS,'undefined'])
             pool=pool[pool.overall_coverage.map(coverage_band).isin(selected_bands)]
     if names: pool=pool[pool.matrix.isin(names)]

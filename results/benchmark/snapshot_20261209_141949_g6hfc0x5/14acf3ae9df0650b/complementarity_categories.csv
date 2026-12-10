@@ -1,0 +1,17 @@
+method,category,mean_fraction
+exact,row+column+diagonal,0.14301922214142096
+exact,row+column_only,0.011949748521149502
+exact,row+diagonal_only,0.05083985906475313
+exact,column+diagonal_only,0.06394973649144482
+exact,row_only,0.017595660159377326
+exact,column_only,0.034943623781809194
+exact,diagonal_only,0.4137732702563359
+exact,not_covered,0.2639288795837089
+holes,row+column+diagonal,0.15822629729335574
+holes,row+column_only,0.011691499241220728
+holes,row+diagonal_only,0.05045901071458085
+holes,column+diagonal_only,0.060921250267107215
+holes,row_only,0.01691277053589766
+holes,column_only,0.03414270665723424
+holes,diagonal_only,0.41450127352418986
+holes,not_covered,0.2531451917664135

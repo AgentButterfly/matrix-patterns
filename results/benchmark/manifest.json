@@ -1,0 +1,25 @@
+{
+  "snapshot": "snapshot_20261209_141949_g6hfc0x5",
+  "roots": [
+    "C:\\Users\\elmah\\matrix-patterns\\results\\matrices"
+  ],
+  "configurations": [
+    {
+      "id": "14acf3ae9df0650b",
+      "config": {
+        "r_min": 3,
+        "c_point": 1.0,
+        "c_rule": 2.0,
+        "c_hole": 1.0,
+        "p_max": null,
+        "directions": [
+          "row",
+          "column",
+          "diagonal"
+        ]
+      },
+      "experiments": 292,
+      "matrices": 55
+    }
+  ]
+}
